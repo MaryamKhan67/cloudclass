@@ -2,8 +2,9 @@ from flask import Flask, render_template, request, redirect, session, url_for, f
 import datetime
 import os
 import uuid
+from typing import Optional, Dict
 
-# AWS imports (safe even if you don't have credentials right now)
+# AWS imports
 import boto3
 from botocore.exceptions import NoCredentialsError, PartialCredentialsError, ClientError
 
@@ -11,7 +12,8 @@ from botocore.exceptions import NoCredentialsError, PartialCredentialsError, Cli
 # ----------------------------
 # Config (change only if needed)
 # ----------------------------
-AWS_REGION = os.getenv("AWS_REGION", "ap-south-1")
+# North Virginia region default (your EC2 is in us-east-1)
+AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
 
 USERS_TABLE_NAME = os.getenv("USERS_TABLE_NAME", "Faculty-Student-Users")
 COURSES_TABLE_NAME = os.getenv("COURSES_TABLE_NAME", "Courses")
@@ -48,10 +50,9 @@ class Storage:
                 self.courses_table = self.dynamodb.Table(COURSES_TABLE_NAME)
                 self.activities_table = self.dynamodb.Table(ACTIVITIES_TABLE_NAME)
 
-                # Light touch: attempt a describe to validate access quickly
-                _ = self.users_table.table_status  # triggers a call internally
+                # Validate AWS access quickly
+                _ = self.users_table.table_status
             except (NoCredentialsError, PartialCredentialsError, ClientError, Exception) as e:
-                # If AWS isn't ready, fall back safely to local
                 print("[CloudClass] AWS not ready, falling back to local storage. Reason:", str(e))
                 self.use_aws = False
 
@@ -106,8 +107,6 @@ class Storage:
             }
             return
 
-        # Assumption: Courses table primary key is CourseName (String)
-        # If your table uses a different PK name, change "CourseName" here.
         item = {
             "CourseName": course_name,
             "FacultyEmail": faculty_email,
@@ -120,7 +119,6 @@ class Storage:
         if not self.use_aws:
             return local_courses_db.get(course_name)
 
-        # Assumption: PK is CourseName
         resp = self.courses_table.get_item(Key={"CourseName": course_name})
         item = resp.get("Item")
         if not item:
@@ -136,7 +134,6 @@ class Storage:
         if not self.use_aws:
             return list(local_courses_db.keys())
 
-        # We use scan for simplicity (fine for student demo sized data)
         resp = self.courses_table.scan()
         items = resp.get("Items", [])
         return [i.get("CourseName") for i in items if i.get("CourseName")]
@@ -145,13 +142,13 @@ class Storage:
         if not self.use_aws:
             return [c for c, d in local_courses_db.items() if d.get("faculty_email") == faculty_email]
 
-        # Scan filter (simple + works without needing GSI)
         resp = self.courses_table.scan()
         items = resp.get("Items", [])
         return [i.get("CourseName") for i in items if i.get("FacultyEmail") == faculty_email]
 
     # ---------- ACTIVITIES ----------
-    def add_activity(self, email: str, course_name: str, activity_type: str, extra: dict | None = None):
+    # Python 3.9 compatible typing: Optional[Dict]
+    def add_activity(self, email: str, course_name: str, activity_type: str, extra: Optional[Dict] = None):
         ts = datetime.datetime.utcnow().isoformat()
         activity = {
             "ActivityId": str(uuid.uuid4()),
@@ -167,15 +164,12 @@ class Storage:
             local_activities_db.append(activity)
             return
 
-        # Assumption: Activities table primary key is ActivityId (String)
-        # If your Activities table is different, update Key schema accordingly.
         self.activities_table.put_item(Item=activity)
 
     def list_user_activities(self, email: str):
         if not self.use_aws:
             return [a for a in local_activities_db if a.get("Email") == email]
 
-        # Scan filter for demo simplicity
         resp = self.activities_table.scan()
         items = resp.get("Items", [])
         return [i for i in items if i.get("Email") == email]
@@ -183,7 +177,6 @@ class Storage:
     def list_enrolled_courses(self, email: str):
         acts = self.list_user_activities(email)
         enrolled = [a.get("CourseName") for a in acts if a.get("Type") == "enrollment"]
-        # unique keep order
         seen, out = set(), []
         for c in enrolled:
             if c and c not in seen:
@@ -207,7 +200,7 @@ app.secret_key = os.getenv("FLASK_SECRET_KEY", "your_secret_key_here")
 
 
 # ----------------------------
-# Routes (same UI as your local app)
+# Routes
 # ----------------------------
 @app.route("/")
 def index():
@@ -377,7 +370,6 @@ def evaluate():
         return redirect(url_for("faculty_dashboard"))
 
     submissions = storage.list_submissions()
-    # normalize keys for template compatibility
     normalized = []
     for s in submissions:
         normalized.append({
@@ -396,8 +388,6 @@ def notifications():
         return redirect(url_for("login"))
 
     acts = storage.list_user_activities(session["user"])
-
-    # normalize keys so your existing notifications.html works
     normalized = []
     for a in acts:
         normalized.append({
@@ -413,6 +403,4 @@ def notifications():
 
 
 if __name__ == "__main__":
-    # Run locally:
-    # python app_aws.py
     app.run(debug=True, host="0.0.0.0", port=5000)
