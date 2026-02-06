@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Submit Project - CloudClass</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/style.css') }}">
+</head>
+
+<body class="container">
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <h2 class="mt-5 mb-4 text-center">
+                Submit Project for <span class="text-primary">{{ course_name }}</span>
+            </h2>
+
+            <form method="POST" class="card p-4 shadow-sm">
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Project Name / GitHub Repository Link
+                    </label>
+                    <input
+                        type="text"
+                        name="project_name"
+                        class="form-control"
+                        placeholder="e.g. https://github.com/username/project"
+                        required
+                    >
+                    <div class="form-text">
+                        You may submit a project title or a GitHub repository link.
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <button type="submit" class="btn btn-success">
+                        Submit Project
+                    </button>
+
+                    <a href="/student/dashboard" class="btn btn-link">
+                        Back to Dashboard
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</body>
+</html>

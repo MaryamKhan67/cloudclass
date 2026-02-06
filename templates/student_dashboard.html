@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard - CloudClass</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/style.css') }}">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --info: #0ea5e9;
+            --warning: #f59e0b;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --border-color: #e5e7eb;
+            --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            --sidebar-width: 280px;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Sidebar Navigation */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            border-right: 1px solid var(--border-color);
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.02);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-header {
+            padding: 30px 25px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+        
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .brand-logo i {
+            font-size: 20px;
+            color: white;
+        }
+        
+        .brand-text {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary-dark), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .user-info {
+            padding: 25px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .user-greeting {
+            font-size: 16px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+        
+        .user-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-name i {
+            color: var(--primary);
+        }
+        
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 25px;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+        
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .logout-link {
+            margin-top: auto;
+            padding: 20px 25px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            background: linear-gradient(to right, #ef4444, #dc2626);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 40px;
+            min-height: 100vh;
+        }
+        
+        .welcome-section {
+            margin-bottom: 40px;
+        }
+        
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+        
+        .welcome-subtitle {
+            color: var(--text-light);
+            font-size: 16px;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+        
+        .stat-card:nth-child(1) .stat-icon {
+            background-color: rgba(79, 70, 229, 0.1);
+            color: var(--primary);
+        }
+        
+        .stat-card:nth-child(2) .stat-icon {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .stat-card:nth-child(3) .stat-icon {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+        
+        /* Courses Section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+        
+        .course-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+        
+        .course-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .course-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(135deg, var(--primary-light), #f0f9ff);
+        }
+        
+        .course-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+        
+        .course-code {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+        
+        .course-body {
+            padding: 20px;
+        }
+        
+        .course-description {
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .course-footer {
+            padding: 15px 20px;
+            background-color: #f9fafb;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .btn-view, .btn-enroll {
+            padding: 8px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-view {
+            background-color: var(--info);
+            color: white;
+        }
+        
+        .btn-view:hover {
+            background-color: #0284c7;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(14, 165, 233, 0.3);
+        }
+        
+        .btn-enroll {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-enroll:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .empty-state {
+            background: white;
+            border-radius: 16px;
+            padding: 60px 40px;
+            text-align: center;
+            border: 2px dashed var(--border-color);
+        }
+        
+        .empty-icon {
+            font-size: 48px;
+            color: var(--border-color);
+            margin-bottom: 20px;
+        }
+        
+        .empty-text {
+            color: var(--text-light);
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .btn-explore {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background-color: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-explore:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 70, 229, 0.3);
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 30px;
+            }
+            
+            .courses-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <a href="javascript:void(0)" class="brand">
+            <div class="brand-logo">
+                <i class="fas fa-cloud"></i>
+            </div>
+            <div class="brand-text">CloudClass</div>
+        </a>
+    </div>
+    
+    <div class="user-info">
+        <div class="user-greeting">Welcome back,</div>
+        <div class="user-name">
+            <i class="fas fa-user-graduate"></i>
+            {{ session.get('user', 'Student') }}
+        </div>
+    </div>
+    
+    <div class="sidebar-menu">
+        <!-- Dashboard -->
+        <a href="javascript:void(0)" class="menu-item active">
+            <i class="fas fa-home"></i>
+            Dashboard
+        </a>
+
+        <!-- My Courses -->
+        <a href="#available-courses" class="menu-item">
+            <i class="fas fa-book-open"></i>
+            My Courses
+        </a>
+    </div>
+    
+    <!-- Logout -->
+    <div class="logout-link">
+        <a href="/logout" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+        </a>
+    </div>
+</div>
+
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="welcome-section">
+            <h1 class="welcome-title">Welcome to Your Dashboard</h1>
+            <p class="welcome-subtitle">Track your progress, access courses, and continue learning</p>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <div class="stat-number">{{ enrolled|length if enrolled else 0 }}</div>
+                <div class="stat-label">Enrolled Courses</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <div class="stat-number">{{ (enrolled|length * 3) if enrolled else 0 }}</div>
+                <div class="stat-label">Assignments</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-number">{{ (enrolled|length * 12) if enrolled else 0 }}h</div>
+                <div class="stat-label">Study Hours</div>
+            </div>
+        </div>
+        
+        <!-- Enrolled Courses -->
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-graduation-cap"></i>
+                Your Enrolled Courses
+            </h2>
+        </div>
+        
+        {% if enrolled %}
+        <div class="courses-grid">
+            {% for course in enrolled %}
+            <div class="course-card">
+                <div class="course-header">
+                    <h3 class="course-title">{{ course }}</h3>
+                    <div class="course-code">CSE{{ loop.index|string + '00' }}</div>
+                </div>
+                <div class="course-body">
+                    <p class="course-description">
+                        Dive deep into {{ course }} with interactive lessons, assignments, and projects designed to enhance your learning experience.
+                    </p>
+                </div>
+                <div class="course-footer">
+                    <span class="badge bg-primary">In Progress</span>
+                    <a href="/course/{{ course|urlencode }}" class="btn-view">
+                        <i class="fas fa-external-link-alt"></i>
+                        View Course
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-book"></i>
+            </div>
+            <h4 class="empty-text">You are not enrolled in any courses yet.</h4>
+            <p class="empty-text">Browse available courses below and start your learning journey!</p>
+            <a href="#available-courses" class="btn-explore">
+                <i class="fas fa-compass"></i>
+                Explore Courses
+            </a>
+        </div>
+        {% endif %}
+        
+        <!-- Available Courses -->
+        <div class="section-header" id="available-courses">
+            <h2 class="section-title">
+                <i class="fas fa-th-list"></i>
+                All Available Courses
+            </h2>
+            <div class="badge bg-primary">{{ all_courses|length if all_courses else 0 }} Courses</div>
+        </div>
+        
+        {% if all_courses %}
+        <div class="courses-grid">
+            {% for course in all_courses %}
+            <div class="course-card">
+                <div class="course-header">
+                    <h3 class="course-title">{{ course }}</h3>
+                    <div class="course-code">CSE{{ (loop.index + (enrolled|length if enrolled else 0))|string + '00' }}</div>
+                </div>
+                <div class="course-body">
+                    <p class="course-description">
+                        Master {{ course }} with comprehensive curriculum, expert instructors, and hands-on projects. Perfect for beginners and advanced learners.
+                    </p>
+                    <div class="d-flex gap-2 mt-3">
+                        <span class="badge bg-light text-dark"><i class="fas fa-video me-1"></i> 24 Lectures</span>
+                        <span class="badge bg-light text-dark"><i class="fas fa-file-alt me-1"></i> 12 Assignments</span>
+                    </div>
+                </div>
+                <div class="course-footer">
+                    <span class="badge bg-success">Available</span>
+                    <a href="/enroll/{{ course|urlencode }}" class="btn-enroll">
+                        <i class="fas fa-plus-circle"></i>
+                        Enroll Now
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-search"></i>
+            </div>
+            <h4 class="empty-text">No courses available at the moment.</h4>
+            <p class="empty-text">Check back later for new course offerings.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

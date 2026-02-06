@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz Submission - CloudClass</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/style.css') }}">
+</head>
+
+<body class="container">
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <h2 class="mt-5 mb-2 text-center">
+                Quiz Submission – <span class="text-primary">{{ course_name }}</span>
+            </h2>
+
+            <p class="text-muted text-center mb-4">
+                Enter the quiz score you obtained during the class or assessment.
+            </p>
+
+            <form method="POST" class="card p-4 shadow-sm">
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Quiz Score (out of 100)
+                    </label>
+                    <input
+                        type="number"
+                        name="score"
+                        class="form-control"
+                        min="0"
+                        max="100"
+                        placeholder="e.g. 85"
+                        required
+                    >
+                    <div class="form-text">
+                        This is a simplified submission to record your quiz result.
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <button type="submit" class="btn btn-success">
+                        Submit Score
+                    </button>
+
+                    <a href="/student/dashboard" class="btn btn-link">
+                        Back to Dashboard
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</body>
+</html>
